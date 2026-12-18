@@ -1,0 +1,52 @@
+[tool.poetry]
+name = "countryclub"
+version = "0.1.0"
+description = ""
+authors = ["Siddhartha Bhattarai"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+django = "^6.1.4"
+pillow = "^13.0.0"
+djangorestframework = "^3.18.3"
+python-dotenv = "^1.2.4"
+
+
+[tool.poetry.group.dev.dependencies]
+pre-commit = "^4.7.0"
+ruff = "^0.17.8"
+bandit = "^1.9.4"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+exclude = [
+    "migrations",
+    ".venv",
+    "venv",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # Pyflakes
+    "I",    # Import sorting
+    "B",    # Bugbear
+    "DJ",   # Django-specific rules
+    "UP",   # Python upgrades
+]
+ignore = [
+    "E501", # Formatter handles line length
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.bandit]
+exclude_dirs = ["*/migrations/*", "*/tests/*"]
