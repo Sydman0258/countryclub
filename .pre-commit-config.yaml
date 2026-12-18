@@ -33,7 +33,7 @@ repos:
       - id: bandit
         args:
           - "-c"
-          - "pyproject.toml"
+          - "backend/pyproject.toml"
           - "-r"
           - "accounts"
           - "properties"

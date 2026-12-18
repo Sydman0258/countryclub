@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third-party
     "rest_framework",
+    "drf_spectacular",
     # Local
     "accounts",
     "properties",
@@ -201,8 +202,31 @@ REST_FRAMEWORK = {
         "booking-create": "20/hour",
         "review-create": "10/hour",
     },
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Country Club API",
+    "DESCRIPTION": """
+        Official REST API documentation for Country Club.
 
+        This API provides endpoints for:
+        - User registration and authentication
+        - User profile management
+        - Property management
+        - Booking management
+        - Reviews and ratings
+    """,
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Swagger UI
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayRequestDuration": True,
+        "filter": True,
+        "tryItOutEnabled": True,
+    },
+}
 
 # ==================================================
 # INTERNATIONALIZATION
