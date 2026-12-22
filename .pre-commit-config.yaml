@@ -14,8 +14,11 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
+
       - id: check-added-large-files
         args: ["--maxkb=1000"]
+        exclude: ^web/public/(video/|images/)
+
       - id: debug-statements
 
   # Python linting and formatting
@@ -24,6 +27,7 @@ repos:
     hooks:
       - id: ruff
         args: [--fix]
+
       - id: ruff-format
 
   # Python security checks

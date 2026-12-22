@@ -41,6 +41,13 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
+# The Next.js frontend proxies /api to this server, so the browser's Origin is the
+# frontend's own (port 3000). Trust it in development without touching .env.
+if DEBUG:
+    for _origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
+
 
 # ==================================================
 # APPLICATIONS

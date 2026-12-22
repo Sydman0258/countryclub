@@ -504,3 +504,30 @@ class PropertyImageTests(BaseAPITestCase):
         )
         self.assertEqual(self.client.delete(url).status_code, 404)
         self.assertTrue(PropertyImage.objects.filter(pk=image.pk).exists())
+
+
+class SeedPropertiesCommandTests(BaseAPITestCase):
+    def test_seed_is_idempotent_and_does_not_overwrite_edits(self):
+        from django.core.management import call_command
+
+        call_command("seed_properties", "--no-images", verbosity=0)
+        self.assertEqual(Property.objects.count(), 6)
+
+        Property.objects.filter(name="Fernhollow").update(
+            price_per_night=Decimal("555")
+        )
+        call_command("seed_properties", "--no-images", verbosity=0)
+
+        self.assertEqual(Property.objects.count(), 6)
+        self.assertEqual(
+            Property.objects.get(name="Fernhollow").price_per_night, Decimal("555.00")
+        )
+
+    def test_seeded_properties_are_listed_by_the_public_api(self):
+        from django.core.management import call_command
+
+        call_command("seed_properties", "--no-images", verbosity=0)
+        response = self.client.get(LIST_URL)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 6)
