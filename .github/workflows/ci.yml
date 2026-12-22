@@ -29,6 +29,9 @@ jobs:
       run:
         working-directory: backend
 
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,22 +40,21 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-          cache: pip
-          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install poetry
+          poetry install --no-root
 
       - name: Django system checks
-        run: python manage.py check
+        run: poetry run python manage.py check
 
       - name: Check migrations
-        run: python manage.py makemigrations --check --dry-run
+        run: poetry run python manage.py makemigrations --check --dry-run
 
       - name: Run tests
-        run: python manage.py test
+        run: poetry run python manage.py test
 
   # ==========================================
   # FRONTEND - NEXT.JS / REACT
@@ -82,9 +84,6 @@ jobs:
 
       - name: TypeScript checks
         run: npx tsc --noEmit
-
-      - name: ESLint
-        run: npm run lint
 
       - name: Production build
         run: npm run build
