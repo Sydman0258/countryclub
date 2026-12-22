@@ -41,6 +41,13 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
+# The Next.js frontend proxies /api to this server, so the browser's Origin is the
+# frontend's own (port 3000). Trust it in development without touching .env.
+if DEBUG:
+    for _origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
+
 
 # ==================================================
 # APPLICATIONS
@@ -56,6 +63,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third-party
     "rest_framework",
+    "drf_spectacular",
     # Local
     "accounts",
     "properties",
@@ -201,8 +209,31 @@ REST_FRAMEWORK = {
         "booking-create": "20/hour",
         "review-create": "10/hour",
     },
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Country Club API",
+    "DESCRIPTION": """
+        Official REST API documentation for Country Club.
 
+        This API provides endpoints for:
+        - User registration and authentication
+        - User profile management
+        - Property management
+        - Booking management
+        - Reviews and ratings
+    """,
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Swagger UI
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayRequestDuration": True,
+        "filter": True,
+        "tryItOutEnabled": True,
+    },
+}
 
 # ==================================================
 # INTERNATIONALIZATION
