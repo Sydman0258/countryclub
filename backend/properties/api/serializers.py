@@ -65,6 +65,7 @@ class PropertySummarySerializer(serializers.ModelSerializer):
 class PropertyListSerializer(serializers.ModelSerializer):
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.IntegerField(read_only=True)
+    gallery = PropertyImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = Property
@@ -83,6 +84,7 @@ class PropertyListSerializer(serializers.ModelSerializer):
             "is_available",
             "average_rating",
             "review_count",
+            "gallery",
         ]
         read_only_fields = fields
 
@@ -101,7 +103,6 @@ class PropertyDetailSerializer(PropertyListSerializer):
             "features",
             "key_facts",
             "amenities",
-            "gallery",
             "created_at",
             "updated_at",
         ]

@@ -104,7 +104,9 @@ class PropertyViewSet(viewsets.ModelViewSet):
             return with_rating_stats(queryset).prefetch_related("amenities", "gallery")
 
         if self.action == "list":
-            return self._apply_filters(with_rating_stats(queryset))
+            return self._apply_filters(
+                with_rating_stats(queryset).prefetch_related("gallery")
+            )
 
         return queryset
 

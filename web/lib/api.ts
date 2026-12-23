@@ -130,17 +130,18 @@ export function normalizeVilla(p: Raw): Villa {
   const type = titleCase(p.property_type ?? p.type ?? "Villa");
 
   // Cover image first, then the gallery in the host's order, with no duplicates.
-  const images: { url: string; alt: string }[] = [];
+  const images: Villa["images"] = [];
   const add = (url: unknown, alt: unknown) => {
     const u = mediaPath(typeof url === "object" && url ? (url as Raw).image ?? (url as Raw).url : url);
-    if (u && !images.some((i) => i.url === u)) images.push({ url: u, alt: String(alt || p.name || "") });
+    if (u && !images.some((i) => i.url === u)) images.push({ url: u, alt: String(alt || p.name || ""), caption: alt && alt !== p.name ? String(alt) : undefined });
   };
   add(p.cover_image ?? p.primary_image ?? p.image, p.name);
   for (const g of (p.gallery ?? p.images ?? []) as Raw[]) add(g.image ?? g.url ?? g.src, g.caption ?? g.alt_text ?? g.alt);
 
   const amenities = ((p.amenities ?? []) as (Raw | string)[]).map((a) => {
     const name = typeof a === "string" ? a : String(a.name ?? a.title ?? "");
-    return { name, group: typeof a === "string" ? groupFor(name) : a.category ?? a.group ?? groupFor(name) };
+    const o: Raw = typeof a === "string" ? {} : a;
+    return { name, group: o.category ?? o.group ?? groupFor(name), icon: String(o.icon ?? ""), description: String(o.description ?? "") };
   });
 
   const description = String(p.about ?? p.description ?? "");
@@ -158,7 +159,7 @@ export function normalizeVilla(p: Raw): Villa {
     maxGuests: num(p.max_guests ?? p.guests ?? p.capacity, 2),
     bedrooms: num(p.bedrooms ?? p.bedroom_count, 1),
     bathrooms: num(p.bathrooms ?? p.bathroom_count, 1),
-    highlights: highlights.slice(1),
+    highlights,
     facts,
     amenities,
     // A home without photos gets stock photography that suits it, so no card is ever blank.
@@ -196,6 +197,9 @@ export function normalizeBooking(b: Raw): Booking {
     total: b.total_price != null ? num(b.total_price) : null,
     status: String(b.status ?? "pending").toLowerCase(),
     location: typeof prop === "object" ? String(prop?.location ?? "") : "",
+    nights: num(b.nights, nightsBetween(String(b.check_in).slice(0, 10), String(b.check_out).slice(0, 10))),
+    requests: String(b.special_requests ?? ""),
+    createdAt: String(b.created_at ?? "").slice(0, 10),
     image: mediaPath(typeof prop === "object" ? prop?.cover_image : "") || stockPhotos(slug)[0].url,
   };
 }
@@ -321,6 +325,9 @@ const toUser = (u: Raw): User => ({
   email: u.email,
   firstName: u.first_name ?? "",
   lastName: u.last_name ?? "",
+  phone: u.phone_number ?? "",
+  birthday: u.date_of_birth ?? "",
+  photo: mediaPath(u.profile_image),
 });
 
 export const fetchProfile = async () => toUser(await request<Raw>("/api/accounts/profile/"));
@@ -349,3 +356,16 @@ export async function logout() {
   await request("/api/accounts/logout/", { method: "POST" });
   resetCsrf();
 }
+
+/** Multipart, so the photo can travel with the text fields. */
+export const updateProfile = async (body: FormData) =>
+  toUser(await request<Raw>("/api/accounts/profile/", { method: "PATCH", body }));
+
+export const changePassword = (oldPassword: string, newPassword: string, confirm: string) =>
+  request("/api/accounts/change-password/", {
+    method: "POST",
+    json: { old_password: oldPassword, new_password: newPassword, confirm_password: confirm },
+  });
+
+export const createReview = (property: string, rating: number, title: string, comment: string) =>
+  request("/api/reviews/", { method: "POST", json: { property, rating, title, comment } });

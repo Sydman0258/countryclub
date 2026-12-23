@@ -1,3 +1,4 @@
+import { LogoMark } from "./Logo";
 import Link from "next/link";
 
 export function Footer() {
@@ -5,6 +6,7 @@ export function Footer() {
     <footer className="ftr">
       <div className="wrap ftr__in">
         <div className="ftr__brand">
+          <LogoMark size={52} />
           <p className="ftr__name">Country Club</p>
           <p className="ftr__line">Private villas on a working estate of orchard, ridge and fairway.</p>
         </div>

@@ -19,52 +19,52 @@ type Palette = {
 
 const PALETTES: Record<PlateVariant, Palette> = {
   dawn: {
-    sky: ["#3b2a4f", "#b4688a", "#f5c08c"],
-    sun: "#ffe7bd",
+    sky: ["#172720", "#243a32", "#b49a70"],
+    sun: "#eadbb8",
     sunAt: [900, 470],
     sunR: 52,
     glow: 0.55,
-    layers: ["#a77a96", "#8a6483", "#6c4f73", "#503c63", "#38284c", "#241833"],
+    layers: ["#78816b", "#5d6b58", "#46594a", "#324538", "#1f322a", "#14221c"],
     stars: false,
     lit: true,
   },
   noon: {
-    sky: ["#8fb0a9", "#c9dccf", "#eef2e2"],
-    sun: "#fffbe8",
+    sky: ["#c9d0bd", "#e4e3d3", "#f7f5ef"],
+    sun: "#fffaf0",
     sunAt: [760, 210],
     sunR: 40,
     glow: 0.5,
-    layers: ["#b9c9b2", "#9bb294", "#7a9577", "#5c7858", "#425e41", "#2c442f"],
+    layers: ["#c3c8b5", "#a5ac95", "#78816b", "#566354", "#3b4d40", "#243a32"],
     stars: false,
     lit: false,
   },
   dusk: {
-    sky: ["#1c1030", "#5b2c63", "#e08a62"],
-    sun: "#ffc383",
+    sky: ["#172720", "#243a32", "#b49a70"],
+    sun: "#eadbb8",
     sunAt: [700, 520],
     sunR: 58,
     glow: 0.6,
-    layers: ["#8a4f78", "#6c3d68", "#512e5a", "#3a2149", "#271636", "#170d22"],
+    layers: ["#78816b", "#5d6b58", "#46594a", "#324538", "#1f322a", "#14221c"],
     stars: true,
     lit: true,
   },
   night: {
-    sky: ["#0d0819", "#1e1437", "#3f2d5e"],
-    sun: "#f3eeff",
+    sky: ["#172720", "#243a32", "#b49a70"],
+    sun: "#eadbb8",
     sunAt: [900, 200],
     sunR: 34,
     glow: 0.28,
-    layers: ["#3a2d57", "#2e2348", "#251b3b", "#1c1430", "#140e24", "#0b0715"],
+    layers: ["#78816b", "#5d6b58", "#46594a", "#324538", "#1f322a", "#14221c"],
     stars: true,
     lit: true,
   },
   mist: {
-    sky: ["#aab4a9", "#d0d6c8", "#eceee2"],
-    sun: "#fbf8ea",
+    sky: ["#c9d0bd", "#e4e3d3", "#f7f5ef"],
+    sun: "#fffaf0",
     sunAt: [820, 300],
     sunR: 46,
     glow: 0.4,
-    layers: ["#c8cfc0", "#aeb9a8", "#93a18f", "#76876f", "#586a55", "#3d4e3d"],
+    layers: ["#c3c8b5", "#a5ac95", "#78816b", "#566354", "#3b4d40", "#243a32"],
     stars: false,
     lit: false,
   },
@@ -123,7 +123,7 @@ export function Landscape({ variant, seed, grain = false, house = true, classNam
   // villa on the fourth ridge
   const hx = 360 + Math.floor(r() * 880);
   const hy = ridges[3].y(hx);
-  const lit = p.lit ? "#f6c872" : p.layers[4];
+  const lit = p.lit ? "#d9c08f" : p.layers[4];
 
   // orchard rows on the fifth ridge, tall cypress on the sixth
   const trees: { x: number; y: number; rx: number; ry: number; layer: number }[] = [];

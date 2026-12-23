@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingPanel } from "@/components/BookingPanel";
+import { Gallery } from "@/components/Gallery";
+import { Icon } from "@/components/Icon";
+import { Amenities, PhotoList, RatingChart, StatTiles } from "@/components/VillaDetails";
 import { Parallax } from "@/components/Parallax";
 import { Rating, StarRow } from "@/components/Stars";
 import { VillaPlate } from "@/components/VillaPlate";
@@ -24,19 +27,7 @@ export default async function VillaPage({ params }: P) {
   const [{ villa, source }, reviews] = await Promise.all([getVilla(slug), getReviews(slug)]);
   if (!villa) notFound();
 
-  const groups = villa.amenities.reduce<Record<string, string[]>>((acc, a) => {
-    (acc[a.group] ||= []).push(a.name);
-    return acc;
-  }, {});
-  const extra = villa.images.slice(1, 5);
-  const notes = [...villa.highlights, ...villa.facts];
-
-  const facts = [
-    { k: "Sleeps", v: villa.maxGuests },
-    { k: "Bedrooms", v: villa.bedrooms },
-    { k: "Bathrooms", v: villa.bathrooms },
-    { k: "Type", v: villa.type },
-  ];
+  const img = (n: number) => villa.images[n % villa.images.length].url;
 
   return (
     <main id="main">
@@ -51,21 +42,19 @@ export default async function VillaPage({ params }: P) {
           </Link>
           <h1 className="h1 h1--light">{villa.name}</h1>
           <p className="vhero__tag">{villa.tagline}</p>
-          {villa.location && <p className="vhero__loc">{villa.location}</p>}
+          <ul className="badges">
+            {villa.location && <li><Icon name="pin" size={16} />{villa.location}</li>}
+            <li><Icon name="home" size={16} />{villa.type}</li>
+            {villa.featured && <li><Icon name="star" size={16} />Featured</li>}
+            <li><Icon name={villa.bookable ? "check" : "service"} size={16} />{villa.bookable ? "Taking bookings" : "Bookings paused"}</li>
+          </ul>
           <Rating value={villa.rating} count={villa.reviewCount} />
         </div>
       </section>
 
       <div className="wrap vbody">
         <article className="vmain">
-          <dl className="facts">
-            {facts.map((f) => (
-              <div key={f.k}>
-                <dt>{f.k}</dt>
-                <dd>{f.v}</dd>
-              </div>
-            ))}
-          </dl>
+          <StatTiles villa={villa} />
 
           <div className="prose">
             {villa.description.split(/\n{2,}/).map((p, i) => (
@@ -73,53 +62,16 @@ export default async function VillaPage({ params }: P) {
             ))}
           </div>
 
-          {notes.length > 0 && (
-            <section aria-labelledby="know-title" className="know">
-              <h2 id="know-title" className="h3">
-                Good to know
-              </h2>
-              <ul>
-                {notes.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {extra.length > 0 && (
-            <div className={`gallery${extra.length % 2 ? " gallery--odd" : ""}`}>
-              {extra.map((img, i) => (
-                <div key={img.url} className="gallery__item">
-                  <VillaPlate villa={villa} index={i + 1} />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {Object.keys(groups).length > 0 && (
-            <section aria-labelledby="am-title" className="amen">
-              <h2 id="am-title" className="h3">
-                What’s included
-              </h2>
-              <div className="amen__groups">
-                {Object.entries(groups).map(([g, items]) => (
-                  <div key={g}>
-                    <h3 className="amen__h">{g}</h3>
-                    <ul>
-                      {items.map((i) => (
-                        <li key={i}>{i}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          <Gallery images={villa.images} />
+          <PhotoList title="Features" items={villa.highlights} image={img(1)} />
+          <PhotoList title="Key facts" items={villa.facts} image={img(2)} />
+          <Amenities items={villa.amenities} />
 
           <section aria-labelledby="rev-title" className="revs">
             <h2 id="rev-title" className="h3">
               Guest reviews
             </h2>
+            <RatingChart reviews={reviews} />
             {reviews.length === 0 ? (
               <p className="muted">No reviews yet. Guests can review {villa.name} after a completed stay.</p>
             ) : (

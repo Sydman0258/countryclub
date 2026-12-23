@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ApiError, cancelBooking, getMyBookings } from "@/lib/api";
 import { money, nightsBetween, prettyDate, today } from "@/lib/format";
 import type { Booking } from "@/lib/types";
+import { ReviewForm } from "./ReviewForm";
 import { useAuth } from "./AuthProvider";
 import { Landscape } from "./Landscape";
 
@@ -109,6 +110,21 @@ export function StaysView() {
                 Cancel stay
               </button>
             ))}
+          <p className="stays__extra">
+            {b.nights} {b.nights === 1 ? "night" : "nights"}
+            {b.createdAt && `, booked ${prettyDate(b.createdAt)}`}
+          </p>
+          {b.requests && <p className="stays__extra">Your request: {b.requests}</p>}
+          {!b.status.startsWith("cancel") && (
+            <ol className="steps">
+              {["pending", "confirmed", "completed"].map((step, n) => (
+                <li key={step} data-done={n <= ["pending", "confirmed", "completed"].indexOf(b.status)}>
+                  {["Requested", "Confirmed", "Completed"][n]}
+                </li>
+              ))}
+            </ol>
+          )}
+          {b.status === "completed" && <ReviewForm slug={b.villaSlug} />}
         </div>
       </li>
     );
