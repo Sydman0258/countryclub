@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LogoMark } from "./Logo";
 import { useAuth } from "./AuthProvider";
 
 const LINKS = [
   { href: "/villas", label: "Villas" },
-  { href: "/#estate", label: "The estate" },
-  { href: "/#guests", label: "Guest reviews" },
+  { href: "/#estate", label: "Experiences" },
+  { href: "/#about", label: "About" },
 ];
 
 export function Header() {
@@ -43,6 +44,7 @@ export function Header() {
       </a>
       <div className="hdr__in">
         <Link href="/" className="brand" aria-label="Country Club villas, home">
+          <LogoMark />
           Country Club
           <span className="brand__sub">Villas</span>
         </Link>
@@ -58,6 +60,10 @@ export function Header() {
               <>
                 <Link href="/stays" className="hdr__link" aria-current={here("/stays")}>
                   My stays
+                </Link>
+                <Link href="/account" className="hdr__link hdr__me" aria-current={here("/account")}>
+                  {user.photo && <img src={user.photo} alt="" />}
+                  Account
                 </Link>
                 <button type="button" className="hdr__link hdr__btn" onClick={() => signOut()}>
                   Sign out

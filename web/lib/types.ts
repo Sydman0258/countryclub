@@ -14,8 +14,8 @@ export type Villa = {
   /** Short selling points the host wrote (the API's `features`) and quick facts (`key_facts`). */
   highlights: string[];
   facts: string[];
-  amenities: { name: string; group: string }[];
-  images: { url: string; alt: string }[];
+  amenities: { name: string; group: string; icon?: string; description?: string }[];
+  images: { url: string; alt: string; caption?: string }[];
   rating: number | null;
   reviewCount: number;
   featured: boolean;
@@ -51,8 +51,11 @@ export type Booking = {
   guests: number;
   total: number | null;
   status: string;
+  nights: number;
+  requests: string;
+  createdAt: string;
   location: string;
   image: string;
 };
 
-export type User = { email: string; firstName: string; lastName: string };
+export type User = { email: string; firstName: string; lastName: string; phone: string; birthday: string; photo: string };

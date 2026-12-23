@@ -28,17 +28,17 @@ export default async function Home() {
         <div className="hero__shade" aria-hidden="true" />
         <div className="wrap hero__in">
           <h1 id="hero-title" className="hero__title">
-            Villas on four hundred acres of orchard and ridge
+            Find Your Own Extraordinary.
           </h1>
           <p className="hero__lede">
-            Private homes with their own porch, fireplace and view. Golf, spa and a kitchen garden are a short walk away.
+            Private villas on four hundred acres of orchard and ridge, each with its own porch, fireplace and view. Golf, spa and a kitchen garden are a short walk away.
           </p>
           <SearchBar />
         </div>
       </section>
 
       {/* Intro */}
-      <section className="intro wrap">
+      <section id="about" className="intro wrap">
         <p className="intro__big">
           Every villa has its own porch, its own fire and its own view of the land. Nothing is shared except the quiet.
         </p>
@@ -71,6 +71,29 @@ export default async function Home() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Collections: four clear choices, each opening a filtered catalogue (Hick's Law) */}
+      <section className="band wrap" aria-labelledby="col-title">
+        <div className="band__head">
+          <h2 id="col-title" className="h2">Choose by what matters to you</h2>
+        </div>
+        <ul className="cols">
+          {[
+            ["pool", "A pool of your own", 5],
+            ["fireplace", "Evenings by the fire", 8],
+            ["chef", "A chef at your table", 2],
+            ["trail", "Trails from the door", 3],
+          ].map(([key, label, img]) => (
+            <li key={key}>
+              <Link href={`/villas?feature=${key}`} className="col">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/${img}.jpeg`} alt="" loading="lazy" />
+                <span>{label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* The estate: chunked into four tabs rather than one long list (Miller's + Hick's) */}
@@ -114,7 +137,8 @@ export default async function Home() {
 
       {/* Closing band */}
       <section className="closing" aria-labelledby="closing-title">
-        <Landscape variant="night" seed={7} className="closing__scene" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/villapageimage.jpeg" alt="" loading="lazy" className="closing__scene closing__photo" />
         <div className="wrap closing__in">
           <h2 id="closing-title" className="closing__title">
             Pick your dates and see which villas are open

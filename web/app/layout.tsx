@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Private villas on four hundred acres of orchard, ridge and fairway.",
 };
 
-export const viewport: Viewport = { themeColor: "#2a1634" };
+export const viewport: Viewport = { themeColor: "#243a32" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

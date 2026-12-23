@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { money } from "@/lib/format";
 import type { Villa } from "@/lib/types";
+import { Icon } from "./Icon";
 import { Rating } from "./Stars";
 import { VillaPlate } from "./VillaPlate";
 
@@ -17,6 +18,8 @@ export function VillaCard({
     <Link href={`/villas/${villa.slug}${query}`} className={`vc vc--${size}`}>
       <div className="vc__plate">
         <VillaPlate villa={villa} />
+        {villa.featured && <span className="vc__flag">Featured</span>}
+        {!villa.bookable && <span className="vc__flag vc__flag--off">Bookings paused</span>}
       </div>
       <div className="vc__body">
         <div className="vc__top">
@@ -25,8 +28,12 @@ export function VillaCard({
         </div>
         <p className="vc__tag">{villa.tagline}</p>
         <p className="vc__meta">
-          {villa.type}, {villa.bedrooms} {villa.bedrooms === 1 ? "bedroom" : "bedrooms"}, sleeps {villa.maxGuests}
+          <span>{villa.type}</span>
+          <span><Icon name="bed" size={18} />{villa.bedrooms} bed</span>
+          <span><Icon name="bath" size={18} />{villa.bathrooms} bath</span>
+          <span><Icon name="guests" size={18} />{villa.maxGuests} guests</span>
         </p>
+        {villa.location && <p className="vc__meta"><span><Icon name="pin" size={18} />{villa.location}</span></p>}
         <p className="vc__price">
           <strong>{money(villa.pricePerNight)}</strong> a night
         </p>

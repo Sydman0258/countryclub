@@ -15,6 +15,14 @@ const PRICES = [
   { v: "1500", label: "Up to $1,500 a night" },
   { v: "2500", label: "Up to $2,500 a night" },
 ];
+const FEATURES = [
+  { v: "", label: "Anything" },
+  { v: "pool", label: "Pool" },
+  { v: "fireplace", label: "Fireplace" },
+  { v: "chef", label: "Private chef" },
+  { v: "trail", label: "Trails" },
+];
+const hasFeature = (v: Villa, f: string) => !f || v.amenities.some((a) => a.name.toLowerCase().includes(f));
 const SORTS = [
   { v: "recommended", label: "Recommended" },
   { v: "price_asc", label: "Price, low to high" },
@@ -45,6 +53,7 @@ export function VillasBrowser() {
     guests: Number(params.get("guests")) || 2,
   });
   const [maxPrice, setMaxPrice] = useState(params.get("max_price") ?? "");
+  const [feature, setFeature] = useState(params.get("feature") ?? "");
   const [sort, setSort] = useState(params.get("sort") ?? "recommended");
 
   const [villas, setVillas] = useState<Villa[] | null>(null);
@@ -68,6 +77,7 @@ export function VillasBrowser() {
       if (maxPrice) q.set("max_price", maxPrice);
 
       const url = new URLSearchParams(q);
+      if (feature) url.set("feature", feature);
       if (sort !== "recommended") url.set("sort", sort);
       router.replace(`${pathname}?${url}`, { scroll: false });
 
@@ -75,17 +85,18 @@ export function VillasBrowser() {
       if (id !== seq.current) return; // a newer search superseded this one
       setSource(res.source);
       setError(res.error ?? "");
-      setVillas(applyLocal(res.villas, stay.guests, maxPrice ? Number(maxPrice) : null, sort, res.source === "sample"));
+      setVillas(applyLocal(res.villas.filter((v) => hasFeature(v, feature)), stay.guests, maxPrice ? Number(maxPrice) : null, sort, res.source === "sample"));
     }, 250);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stay, maxPrice, sort]);
+  }, [stay, maxPrice, sort, feature]);
 
   const carry = hasDates ? `?check_in=${stay.checkIn}&check_out=${stay.checkOut}&guests=${stay.guests}` : "";
 
   const clear = () => {
     setStay({ checkIn: "", checkOut: "", guests: 2 });
     setMaxPrice("");
+    setFeature("");
   };
 
   return (
@@ -99,6 +110,14 @@ export function VillasBrowser() {
               <option key={p.v} value={p.v}>
                 {p.label}
               </option>
+            ))}
+          </select>
+        </label>
+        <label className="fld" htmlFor="feature">
+          <span className="fld__l">Must have</span>
+          <select id="feature" value={feature} onChange={(e) => setFeature(e.target.value)}>
+            {FEATURES.map((f) => (
+              <option key={f.v} value={f.v}>{f.label}</option>
             ))}
           </select>
         </label>
