@@ -8,6 +8,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from common.throttles import LoginAccountThrottle
+
 from .serializers import (
     ChangePasswordSerializer,
     LoginSerializer,
@@ -32,6 +34,7 @@ class CsrfTokenView(APIView):
         return Response({"csrfToken": get_token(request._request)})
 
 
+@method_decorator(csrf_protect, name="dispatch")
 class RegisterView(generics.CreateAPIView):
     """
     Register a new guest account.
@@ -53,7 +56,7 @@ class LoginView(APIView):
 
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [ScopedRateThrottle, LoginAccountThrottle]
     throttle_scope = "login"
 
     def post(self, request):

@@ -8,7 +8,10 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from common.throttles import throttled_admin_login
+
 urlpatterns = [
+    path("admin/login/", throttled_admin_login),
     path("admin/", admin.site.urls),
     # API documentation
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

@@ -21,6 +21,7 @@ itself.
 """
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
@@ -129,6 +130,18 @@ def create_booking(
 
     if errors:
         raise BookingValidationError(errors)
+
+    if not user.is_staff:
+        # Lock the guest too, so parallel requests cannot slip past the cap.
+        get_user_model().objects.select_for_update().get(pk=user.pk)
+        pending = Booking.objects.filter(
+            user=user,
+            status=Booking.BookingStatus.PENDING,
+            check_out__gte=timezone.localdate(),
+        ).count()
+
+        if pending >= settings.BOOKING_MAX_PENDING:
+            raise BookingConflict("You have too many bookings awaiting confirmation.")
 
     if not is_available(prop, check_in, check_out):
         raise BookingConflict("The property is not available for the selected dates.")

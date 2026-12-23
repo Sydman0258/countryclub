@@ -42,6 +42,7 @@ class ReviewSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"comment": {"max_length": 5000}}
 
     def get_author(self, obj):
         # Privacy: never expose the reviewer's email.

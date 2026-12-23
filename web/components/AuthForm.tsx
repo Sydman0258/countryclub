@@ -8,8 +8,14 @@ import { useAuth } from "./AuthProvider";
 
 const IDS = { firstName: "fn", lastName: "ln", email: "em", password: "pw" } as const;
 
-/** Only ever redirect to a path on this site. */
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/stays");
+/** Only ever redirect to a path on this site. A prefix check is not enough: browsers read "/\\host"
+ *  and "/<tab>/host" as another site, so parse the value the way the browser will. */
+const safeNext = (n: string | null) => {
+  if (!n?.startsWith("/")) return "/stays";
+  const u = new URL(n, "http://local.invalid");
+  if (u.origin !== "http://local.invalid" || u.pathname.startsWith("//")) return "/stays";
+  return u.pathname + u.search + u.hash;
+};
 
 export function AuthForm({ mode }: { mode: "signin" | "register" }) {
   const router = useRouter();
@@ -116,7 +122,7 @@ export function AuthForm({ mode }: { mode: "signin" | "register" }) {
                 type={show ? "text" : "password"}
                 autoComplete={isRegister ? "new-password" : "current-password"}
                 required
-                minLength={isRegister ? 8 : undefined}
+                minLength={isRegister ? 10 : undefined}
                 value={f.password}
                 onChange={set("password")}
                 aria-invalid={!!errs.password}
@@ -127,7 +133,7 @@ export function AuthForm({ mode }: { mode: "signin" | "register" }) {
               </button>
             </span>
             {errs.password && <span id="pw-err" className="fld__error" role="alert">{errs.password}</span>}
-            {isRegister && !errs.password && <span id="pw-help" className="fld__help">At least 8 characters, and not a common password.</span>}
+            {isRegister && !errs.password && <span id="pw-help" className="fld__help">At least 10 characters, and not a common password.</span>}
           </label>
 
           {error && (

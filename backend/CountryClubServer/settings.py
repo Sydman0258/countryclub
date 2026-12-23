@@ -192,6 +192,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
+    # Number of trusted reverse proxies in front of Django. 0 ignores the
+    # client-supplied X-Forwarded-For header, which is otherwise spoofable and
+    # would let anyone dodge every rate limit. See README "Deployment".
+    "NUM_PROXIES": int(os.getenv("DJANGO_NUM_PROXIES", "0")),
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
@@ -204,6 +208,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "register": "10/hour",
         "login": "10/min",
+        "login-account": "20/hour",
+        "admin-login": "10/min",
         "password-change": "5/hour",
         "availability": "60/min",
         "booking-create": "20/hour",
@@ -225,6 +231,12 @@ SPECTACULAR_SETTINGS = {
     """,
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # The API map is public in development and staff-only otherwise.
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.AllowAny"
+        if DEBUG
+        else "rest_framework.permissions.IsAdminUser"
+    ],
     # Swagger UI
     "SWAGGER_UI_SETTINGS": {
         "deepLinking": True,
@@ -289,6 +301,9 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.getenv("MAX_REQUEST_SIZE", 10485760))
 
 BOOKING_MAX_NIGHTS = int(os.getenv("BOOKING_MAX_NIGHTS", 30))
 
+# Unconfirmed bookings block dates, so cap how many one guest can hold.
+BOOKING_MAX_PENDING = int(os.getenv("BOOKING_MAX_PENDING", 5))
+
 
 # ==================================================
 # EMAIL CONFIGURATION
@@ -327,9 +342,11 @@ SESSION_COOKIE_SAMESITE = "Lax"
 
 CSRF_COOKIE_SAMESITE = "Lax"
 
-SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "False").lower() == "true"
+SESSION_COOKIE_SECURE = (
+    os.getenv("SESSION_COOKIE_SECURE", str(not DEBUG)).lower() == "true"
+)
 
-CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "False").lower() == "true"
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", str(not DEBUG)).lower() == "true"
 
 
 # ==================================================
@@ -343,6 +360,10 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
 
 SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False").lower() == "true"
+
+# Only enable behind a proxy that overwrites X-Forwarded-Proto.
+if os.getenv("DJANGO_TRUST_PROXY_SSL", "False").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", 0))
 

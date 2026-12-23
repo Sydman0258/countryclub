@@ -113,3 +113,14 @@ call the API cross-origin, add `django-cors-headers` with exact origins and
 - Serve `/media/` from your web server or object storage (Django only serves it when `DEBUG=True`).
 - Run `python manage.py check --deploy`.
 - Never commit `.env`, `db.sqlite3` or uploaded media.
+
+## Deployment (security)
+
+- Run Caddy (`config/Caddyfile`) in front, with Next.js on 3000 and Django on
+  127.0.0.1:8000. Never expose ports 3000 or 8000 publicly.
+- Copy the settings from `.env.production.example`. Without `DJANGO_NUM_PROXIES=1` all
+  visitors share one rate-limit bucket. With it set and no proxy in front,
+  rate limits can be spoofed.
+- Set `HSTS=true` for the Next.js app once HTTPS works.
+- Rate-limit counters use the per-process cache. Use a shared cache (Redis) when
+  running more than one worker.
