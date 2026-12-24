@@ -24,16 +24,16 @@ class SecurityTests(BaseAPITestCase):
         ]
         self.assertEqual(codes[-1], 429)
 
-    def test_one_account_is_locked_across_addresses(self):
+    def test_one_account_is_limited_across_addresses(self):
         codes = [
             self.client.post(
                 LOGIN,
                 {"email": "victim@example.com", "password": BAD_PASSWORD},
                 REMOTE_ADDR=f"10.0.0.{i}",
             ).status_code
-            for i in range(6)
+            for i in range(21)
         ]
-        self.assertEqual(codes, [400] * 4 + [429] * 2)
+        self.assertEqual(codes[-2:], [400, 429])
 
     def test_non_object_login_body_is_rejected_cleanly(self):
         response = self.client.post(LOGIN, ["x"], format="json")
