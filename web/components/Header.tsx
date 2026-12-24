@@ -8,7 +8,7 @@ import { useAuth } from "./AuthProvider";
 
 const LINKS = [
   { href: "/villas", label: "Villas" },
-  { href: "/#estate", label: "Experiences" },
+  { href: "/experiences", label: "Experiences" },
   { href: "/#about", label: "About" },
 ];
 
