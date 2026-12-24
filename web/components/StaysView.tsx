@@ -18,6 +18,22 @@ const STATUS: Record<string, string> = {
   canceled: "Cancelled",
 };
 
+const STEPS = ["Requested", "Confirmed", "Completed"];
+const STAGE: Record<string, number> = { pending: 0, confirmed: 1, completed: 2 };
+
+/** One plain sentence saying what happens next, so nobody has to work it out. */
+function nextStep(b: Booking, now: string) {
+  if (b.status.startsWith("cancel")) return "This stay is cancelled. Nothing else to do.";
+  if (b.status === "completed") return "Hope you had a lovely time. Tell others how it went.";
+  if (b.checkOut < now) return "These dates have passed. Contact us if something looks wrong.";
+  if (b.status === "pending") return "Nothing to do. We’re checking your dates and will confirm.";
+  if (b.checkIn > now) {
+    const days = nightsBetween(now, b.checkIn);
+    return `You’re all set. ${days} ${days === 1 ? "day" : "days"} to go.`;
+  }
+  return "Enjoy your stay.";
+}
+
 const isLive = (b: Booking) => b.status === "pending" || b.status === "confirmed";
 
 export function StaysView() {
@@ -76,35 +92,61 @@ export function StaysView() {
     // The server refuses a guest's cancellation once check-in day has arrived, so only offer it before then.
     const canCancel = isLive(b) && b.checkIn > now;
     const nights = nightsBetween(b.checkIn, b.checkOut);
+    const stage = STAGE[b.status];
     return (
-      <li key={b.id} className="stay">
-        <Link href={`/villas/${b.villaSlug}`} className="stay__thumb" tabIndex={-1} aria-hidden="true">
+      <li key={b.id} className="trip">
+        <Link href={`/villas/${b.villaSlug}`} className="trip__photo" tabIndex={-1} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={b.image} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
         </Link>
-        <div className="stay__main">
-          <h3 className="stay__name">
-            <Link href={`/villas/${b.villaSlug}`}>{b.villaName}</Link>
-          </h3>
-          <p>
-            {prettyDate(b.checkIn)} to {prettyDate(b.checkOut)}, {nights} {nights === 1 ? "night" : "nights"}, {b.guests}{" "}
-            {b.guests === 1 ? "guest" : "guests"}
-          </p>
-          {b.total != null && <p className="muted">Total {money(b.total)}</p>}
-        </div>
-        <div className="stay__side">
-          <span className={`pill pill--${b.status}`}>{STATUS[b.status] ?? b.status}</span>
-          {canCancel &&
-            (asking === b.id ? (
-              <span className="stay__confirm">
-                Cancel this stay?
-                <button type="button" className="btn btn--danger btn--sm" disabled={busy === b.id} onClick={() => cancel(b)}>
-                  {busy === b.id ? "Cancelling…" : "Yes, cancel it"}
-                </button>
-                <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAsking(null)}>
-                  Keep it
-                </button>
-              </span>
+        <div className="trip__body">
+          <div className="trip__head">
+            <h3 className="stay__name">
+              <Link href={`/villas/${b.villaSlug}`}>{b.villaName}</Link>
+            </h3>
+            <span className={`pill pill--${b.status}`}>{STATUS[b.status] ?? b.status}</span>
+          </div>
+          <p className="trip__next">{nextStep(b, now)}</p>
+
+          {stage !== undefined && (
+            <ol className="trip__steps">
+              {STEPS.map((label, n) => (
+                <li key={label} data-done={n <= stage} aria-current={n === stage ? "step" : undefined}>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
+
+          <dl className="trip__facts">
+            <div>
+              <dt>Arrive</dt>
+              <dd>{prettyDate(b.checkIn)}</dd>
+            </div>
+            <div>
+              <dt>Leave</dt>
+              <dd>{prettyDate(b.checkOut)}</dd>
+            </div>
+            <div>
+              <dt>Stay</dt>
+              <dd>
+                {nights} {nights === 1 ? "night" : "nights"}, {b.guests} {b.guests === 1 ? "guest" : "guests"}
+              </dd>
+            </div>
+            {b.total != null && (
+              <div>
+                <dt>Total</dt>
+                <dd>{money(b.total)}</dd>
+              </div>
+            )}
+          </dl>
+          {b.requests && <p className="stays__extra">Your request: {b.requests}</p>}
+
+          <div className="trip__actions">
+            {isLive(b) && b.checkOut >= now ? (
+              <Link href="/experiences" className="btn btn--primary">
+                See things to do
+              </Link>
             ) : (
               <button type="button" className="textlink textlink--btn" onClick={() => setAsking(b.id)}>
                 Cancel stay
@@ -144,7 +186,7 @@ export function StaysView() {
               {prettyDate(justBooked.checkOut, { weekday: "long", month: "long", day: "numeric" })}.
               Our team will confirm your reservation shortly, and we’ll email you at {user.email}.
             </p>
-            <Link href="/#estate" className="btn btn--primary">
+            <Link href="/experiences" className="btn btn--primary">
               Plan your days on the estate
             </Link>
           </div>

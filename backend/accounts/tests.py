@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import override_settings
 from django.urls import reverse
+from django_otp import DEVICE_ID_SESSION_KEY
+from django_otp.plugins.otp_static.models import StaticDevice
 from rest_framework.test import APIClient
 
 from common.testing import (
@@ -379,7 +381,7 @@ class ChangePasswordTests(BaseAPITestCase):
 
     def test_change_password_keeps_the_session_alive(self):
         """Regression: the user used to be logged out after changing password."""
-        self.client.login(email="guest@example.com", password=DEFAULT_PASSWORD)
+        self.client.force_login(self.user)
 
         response = self.client.post(self.url, self._payload())
         self.assertEqual(response.status_code, 200)
@@ -393,8 +395,8 @@ class ChangePasswordTests(BaseAPITestCase):
 
     def test_other_sessions_are_invalidated(self):
         other = APIClient()
-        other.login(email="guest@example.com", password=DEFAULT_PASSWORD)
-        self.client.login(email="guest@example.com", password=DEFAULT_PASSWORD)
+        other.force_login(self.user)
+        self.client.force_login(self.user)
 
         self.client.post(self.url, self._payload())
 
@@ -446,6 +448,10 @@ class AdminTests(BaseAPITestCase):
             email="root@example.com", password=DEFAULT_PASSWORD
         )
         self.client.force_login(admin)
+        device = StaticDevice.objects.create(user=admin, name="test")
+        session = self.client.session
+        session[DEVICE_ID_SESSION_KEY] = device.persistent_id
+        session.save()
 
         self.assertEqual(
             self.client.get(reverse("admin:accounts_user_changelist")).status_code, 200

@@ -1,4 +1,13 @@
 localhost {
     tls internal
-    reverse_proxy 127.0.0.1:8000
+
+    # Django admin goes straight to Django; everything else to Next.js, which
+    # proxies /api and /media. Caddy overwrites any client X-Forwarded-For.
+    @admin path /admin /admin/* /static/*
+    handle @admin {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle {
+        reverse_proxy 127.0.0.1:3000
+    }
 }

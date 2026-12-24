@@ -7,6 +7,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { StarRow } from "@/components/Stars";
 import { VillaCard } from "@/components/VillaCard";
 import { getReviews, getVillas } from "@/lib/api";
+import { photoFor } from "@/lib/photos";
 
 export const revalidate = 60;
 
@@ -102,7 +103,9 @@ export default async function Home() {
           <h2 id="estate-title" className="h2 h2--light">
             Four reasons to leave the porch
           </h2>
-          <EstateTabs />
+          <EstateTabs
+            photos={{ golf: photoFor("round"), spa: photoFor("pools"), table: photoFor("counter"), trails: photoFor("sunrise") }}
+          />
         </div>
       </section>
 

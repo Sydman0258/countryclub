@@ -4,6 +4,7 @@ Django settings for CountryClubServer.
 
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -64,6 +65,10 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "drf_spectacular",
+    "axes",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     # Local
     "accounts",
     "properties",
@@ -87,6 +92,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 
@@ -173,6 +179,18 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = ["username"]  # changing IP doesn't help
+AXES_RESET_ON_SUCCESS = True
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+AXES_USERNAME_CALLABLE = "accounts.lockout.axes_username"
+AXES_HTTP_RESPONSE_CODE = 429
+SILENCED_SYSTEM_CHECKS = ["axes.W006"]
 
 # Fast hasher for the test run only (never active under runserver/WSGI).
 if "test" in sys.argv[1:2]:
@@ -192,6 +210,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
+    # Number of trusted reverse proxies in front of Django. 0 ignores the
+    # client-supplied X-Forwarded-For header, which is otherwise spoofable and
+    # would let anyone dodge every rate limit. See README "Deployment".
+    "NUM_PROXIES": int(os.getenv("DJANGO_NUM_PROXIES", "0")),
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
@@ -204,6 +226,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "register": "10/hour",
         "login": "10/min",
+        "login-account": "20/hour",
+        "admin-login": "10/min",
         "password-change": "5/hour",
         "availability": "60/min",
         "booking-create": "20/hour",
@@ -211,6 +235,7 @@ REST_FRAMEWORK = {
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
+REST_FRAMEWORK["NUM_PROXIES"] = 0
 SPECTACULAR_SETTINGS = {
     "TITLE": "Country Club API",
     "DESCRIPTION": """
@@ -225,6 +250,12 @@ SPECTACULAR_SETTINGS = {
     """,
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # The API map is public in development and staff-only otherwise.
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.AllowAny"
+        if DEBUG
+        else "rest_framework.permissions.IsAdminUser"
+    ],
     # Swagger UI
     "SWAGGER_UI_SETTINGS": {
         "deepLinking": True,
@@ -289,6 +320,9 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.getenv("MAX_REQUEST_SIZE", 10485760))
 
 BOOKING_MAX_NIGHTS = int(os.getenv("BOOKING_MAX_NIGHTS", 30))
 
+# Unconfirmed bookings block dates, so cap how many one guest can hold.
+BOOKING_MAX_PENDING = int(os.getenv("BOOKING_MAX_PENDING", 5))
+
 
 # ==================================================
 # EMAIL CONFIGURATION
@@ -327,9 +361,11 @@ SESSION_COOKIE_SAMESITE = "Lax"
 
 CSRF_COOKIE_SAMESITE = "Lax"
 
-SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "False").lower() == "true"
+SESSION_COOKIE_SECURE = (
+    os.getenv("SESSION_COOKIE_SECURE", str(not DEBUG)).lower() == "true"
+)
 
-CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "False").lower() == "true"
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", str(not DEBUG)).lower() == "true"
 
 
 # ==================================================
@@ -344,6 +380,10 @@ X_FRAME_OPTIONS = "DENY"
 
 SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False").lower() == "true"
 
+# Only enable behind a proxy that overwrites X-Forwarded-Proto.
+if os.getenv("DJANGO_TRUST_PROXY_SSL", "False").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", 0))
 
 if SECURE_HSTS_SECONDS:
@@ -356,3 +396,7 @@ if SECURE_HSTS_SECONDS:
 # ==================================================
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+MIDDLEWARE.insert(
+    MIDDLEWARE.index("django.contrib.auth.middleware.AuthenticationMiddleware") + 1,
+    "django_otp.middleware.OTPMiddleware",
+)

@@ -18,7 +18,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Estate" className="ftr__col">
           <p className="ftr__h">The estate</p>
-          <Link href="/#estate">Golf, spa, table, trails</Link>
+          <Link href="/experiences">Golf, spa, table, trails</Link>
           <Link href="/#guests">Guest reviews</Link>
         </nav>
         <div className="ftr__col">

@@ -250,7 +250,12 @@ export async function getVillas(query = ""): Promise<{ villas: Villa[]; source: 
   return { villas: seedVillas, source: "sample" };
 }
 
+/** Slugs come from the address bar and are put into server-side request URLs: allow nothing that
+ *  could change the path or query ("..", "?", "/", "%"). Matches the backend's slug pattern. */
+const isSlug = (s: string) => /^[-\w]+$/.test(s);
+
 export async function getVilla(slug: string): Promise<{ villa: Villa | null; source: Source }> {
+  if (!isSlug(slug)) return { villa: null, source: "api" };
   try {
     const data = await request<Raw>(`/api/properties/${slug}/`);
     return { villa: normalizeVilla(data), source: "api" };
@@ -266,6 +271,7 @@ export async function getVilla(slug: string): Promise<{ villa: Villa | null; sou
 }
 
 export async function getReviews(villaSlug?: string): Promise<Review[]> {
+  if (villaSlug !== undefined && !isSlug(villaSlug)) return [];
   try {
     const list = (await listAll(`/api/reviews/${villaSlug ? `?property=${villaSlug}` : ""}`, 2)).map(normalizeReview);
     if (list.length || villaSlug) return list;
