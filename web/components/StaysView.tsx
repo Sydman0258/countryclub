@@ -148,24 +148,32 @@ export function StaysView() {
                 See things to do
               </Link>
             ) : (
-              <button type="button" className="textlink textlink--btn" onClick={() => setAsking(b.id)}>
-                Cancel stay
-              </button>
-            ))}
-          <p className="stays__extra">
-            {b.nights} {b.nights === 1 ? "night" : "nights"}
-            {b.createdAt && `, booked ${prettyDate(b.createdAt)}`}
-          </p>
-          {b.requests && <p className="stays__extra">Your request: {b.requests}</p>}
-          {!b.status.startsWith("cancel") && (
-            <ol className="steps">
-              {["pending", "confirmed", "completed"].map((step, n) => (
-                <li key={step} data-done={n <= ["pending", "confirmed", "completed"].indexOf(b.status)}>
-                  {["Requested", "Confirmed", "Completed"][n]}
-                </li>
+              <Link href={`/villas/${b.villaSlug}`} className="btn btn--primary">
+                Book this villa again
+              </Link>
+            )}
+            {isLive(b) && b.checkOut >= now && (
+              <Link href={`/villas/${b.villaSlug}`} className="btn btn--secondary">
+                View villa
+              </Link>
+            )}
+            {canCancel &&
+              (asking === b.id ? (
+                <span className="stay__confirm">
+                  Cancel this stay?
+                  <button type="button" className="btn btn--danger btn--sm" disabled={busy === b.id} onClick={() => cancel(b)}>
+                    {busy === b.id ? "Cancelling…" : "Yes, cancel it"}
+                  </button>
+                  <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAsking(null)}>
+                    Keep it
+                  </button>
+                </span>
+              ) : (
+                <button type="button" className="textlink textlink--btn" onClick={() => setAsking(b.id)}>
+                  Cancel stay
+                </button>
               ))}
-            </ol>
-          )}
+          </div>
           {b.status === "completed" && <ReviewForm slug={b.villaSlug} />}
         </div>
       </li>
