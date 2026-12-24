@@ -1,0 +1,50 @@
+name: DAST
+
+# There is no staging server yet, so the app is started inside the runner.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    name: OWASP ZAP baseline
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - name: Start the API
+        working-directory: backend
+        run: |
+          pip install poetry
+          poetry install --no-root
+          poetry run python manage.py migrate
+          poetry run python manage.py seed_properties
+          nohup poetry run python manage.py runserver 127.0.0.1:8000 &
+      - name: Start the frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          nohup npm start &
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:3000 >/dev/null; do sleep 2; done'
+      - name: ZAP scan
+        run: |
+          mkdir zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:2.17.0 \
+            zap-baseline.py -t http://127.0.0.1:3000 -r report.html -I
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: zap-report
+          path: zap/report.html

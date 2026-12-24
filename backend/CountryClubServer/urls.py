@@ -2,16 +2,17 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django_otp.admin import OTPAdminSite
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
 
-from common.throttles import throttled_admin_login
+# Require a second factor for /admin/
+admin.site.__class__ = OTPAdminSite
 
 urlpatterns = [
-    path("admin/login/", throttled_admin_login),
     path("admin/", admin.site.urls),
     # API documentation
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

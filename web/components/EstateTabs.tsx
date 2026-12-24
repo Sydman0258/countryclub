@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Landscape } from "./Landscape";
 import type { PlateVariant } from "@/lib/types";
@@ -53,7 +54,10 @@ const ITEMS: Item[] = [
   },
 ];
 
-export function EstateTabs() {
+/** Which activity photo stands for each tab. */
+export type TabPhotos = Partial<Record<string, string | null>>;
+
+export function EstateTabs({ photos = {} }: { photos?: TabPhotos }) {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -99,7 +103,12 @@ export function EstateTabs() {
         key={item.id}
       >
         <div className="estate__plate">
-          <Landscape variant={item.variant} seed={item.seed} house={item.id !== "spa"} />
+          {photos[item.id] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photos[item.id]!} alt={item.title} />
+          ) : (
+            <Landscape variant={item.variant} seed={item.seed} house={item.id !== "spa"} />
+          )}
         </div>
         <div className="estate__copy">
           <h3 className="estate__title">{item.title}</h3>
@@ -109,6 +118,9 @@ export function EstateTabs() {
               <li key={d}>{d}</li>
             ))}
           </ul>
+          <Link href={`/experiences#${item.id}`} className="btn btn--secondary estate__more">
+            See every detail
+          </Link>
         </div>
       </div>
     </div>

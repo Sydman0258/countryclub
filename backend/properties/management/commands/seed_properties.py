@@ -213,10 +213,13 @@ PROPERTIES = [
 
 
 def download(url):
+    if not url.startswith("https://"):
+        raise ValueError("Only https downloads are allowed.")
+
     request = urllib.request.Request(
         url, headers={"User-Agent": "countryclub-seed/1.0"}
     )
-    with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310
+    with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310  # nosec B310
         return response.read()
 
 

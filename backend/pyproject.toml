@@ -12,6 +12,8 @@ pillow = "^13.0.0"
 djangorestframework = "^3.18.3"
 python-dotenv = "^1.2.4"
 drf-spectacular = "^0.30.0"
+django-axes = "^9.1.1"
+django-otp = "^1.8.1"
 
 
 [tool.poetry.group.dev.dependencies]

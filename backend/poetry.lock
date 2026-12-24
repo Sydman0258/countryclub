@@ -104,6 +104,42 @@ argon2 = ["argon2-cffi (>=23.1.0)"]
 bcrypt = ["bcrypt (>=4.1.1)"]
 
 [[package]]
+name = "django-axes"
+version = "9.1.1"
+description = "Keep track of failed login attempts in Django-powered sites."
+optional = false
+python-versions = ">=3.11"
+files = [
+    {file = "django_axes-9.1.1-py3-none-any.whl", hash = "sha256:bda42845fddfa55aa58f0b5bba0b9d3aecb229e17fc4bd45e6b8ff5030f2043a"},
+    {file = "django_axes-9.1.1.tar.gz", hash = "sha256:84085f5eec31e5950ccf936e2544bfeada1b1830f991b0cfc9d98bdfaffdd835"},
+]
+
+[package.dependencies]
+asgiref = ">=3.6.0"
+django = ">=5.2"
+
+[package.extras]
+ipware = ["django-ipware (>=3)"]
+
+[[package]]
+name = "django-otp"
+version = "1.8.1"
+description = "A pluggable framework for adding two-factor authentication to Django using one-time passwords."
+optional = false
+python-versions = ">=3.8"
+files = [
+    {file = "django_otp-1.8.1-py3-none-any.whl", hash = "sha256:983f1417df45bca6d3003ded6ecfe9b5d87b34dd09d1393aa4ce79acb476b03b"},
+    {file = "django_otp-1.8.1.tar.gz", hash = "sha256:284cd8cc79a05cbcf7fc38cef93414d824a9422c88381e15f227afa94382554c"},
+]
+
+[package.dependencies]
+django = ">=5.2"
+
+[package.extras]
+qrcode = ["qrcode"]
+segno = ["segno"]
+
+[[package]]
 name = "djangorestframework"
 version = "3.18.3"
 description = "Web APIs for Django, made easy."
@@ -805,4 +841,4 @@ python-discovery = ">=1.9.2"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.12"
-content-hash = "dc958e1e72baac1e5336df120533bc3a8bdc95b9c347413e46dbd71d829db266"
+content-hash = "c22ce68339540ea1d362938074c091481e3eaa9d3418f2b11fcc1dc071dd368c"
